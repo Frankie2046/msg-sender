@@ -1,26 +1,47 @@
-# pip install croniter
-
-from croniter import croniter
-from datetime import datetime
-from feishu_demo import send_feishu_msg
+import os
 import time
-# CRON 表达式：每周一到周五的晚上 8:55 执行
+import logging
+from datetime import datetime
+from croniter import croniter
+from feishu_demo import send_feishu_msg
+
+# ===== logging =====
+LOG_DIR = "logs"
+os.makedirs(LOG_DIR, exist_ok=True)
+
+LOG_FILE = os.path.join(LOG_DIR, "app.log")
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    filename=LOG_FILE,
+    filemode="a",
+)
+
+logger = logging.getLogger(__name__)
+
+# ===== cron =====
 cron_expr = "55 20 * * 1-5"
-base_time = datetime.now()  # 当前时间作为基准时间
-iter = croniter(cron_expr, base_time)
 
 while True:
-    # 获取下一个执行时间
-    next_time = iter.get_next(datetime)
-    print("下一次执行时间:", next_time)
     now = datetime.now()
+    next_time = croniter(cron_expr, now).get_next(datetime)
+
+    logger.info("下一次执行时间: %s", next_time)
+
     wait_time = (next_time - now).total_seconds()
-    
-    # 如果等待时间小于0，说明已经错过了这个时间点，跳过
-    if wait_time < 0:
+    if wait_time <= 0:
+        time.sleep(1)
         continue
-    
-    # 等待直到下一个执行时间
-    time.sleep(wait_time)
-    
-    send_feishu_msg()
+
+    # 分段 sleep，避免长时间阻塞
+    while wait_time > 0:
+        sleep_sec = min(wait_time, 60)
+        time.sleep(sleep_sec)
+        wait_time -= sleep_sec
+
+    try:
+        send_feishu_msg()
+        logger.info("飞书消息发送成功")
+    except Exception:
+        logger.exception("飞书消息发送失败")

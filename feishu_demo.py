@@ -36,9 +36,20 @@ def send_feishu_msg():
     data = {
     "timestamp": str(timestamp) ,      # 时间戳
     "sign": gen_sign(timestamp,secret=secret) , # 得到的签名字符串
-    "msg_type": "text",
-    "content": {
-        "text": "该休息了啦"
+    "msg_type": "post",
+     "content": {
+        "post": {
+            "zh_cn": {
+                "title": "该休息啦！",
+                "content": [
+                    [{
+                        "tag": "a",
+                        "text": "点击查看",
+                        "href": "http://www.baidu.com/"
+                    }]
+                ]
+            }
+        }
     }
    }
     try:
