@@ -45,7 +45,7 @@ def send_feishu_msg():
                     [{
                         "tag": "a",
                         "text": "点击查看",
-                        "href": "http://www.baidu.com/"
+                        "href": "http://www.bing.com/"
                     }]
                 ]
             }
